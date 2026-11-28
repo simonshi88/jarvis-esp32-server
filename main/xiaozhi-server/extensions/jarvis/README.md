@@ -17,6 +17,20 @@ cd /mnt/d/code/Jarvis
 网关独立启动仍用 `main/xiaozhi-server/.venv/bin/python run_jarvis.py`（先进入该目录，AgentScope 需已启动）。
 详见 [部署配置](docs/LOCAL_SETUP.md)、[浏览器测试](docs/BROWSER_TEST.md)、[硬件验证](docs/HARDWARE_READINESS.md)。
 
+## 服务器部署（Docker）
+
+`deploy/` 下是常驻部署用的镜像和 compose：网关容器发布 18000（设备 WebSocket）、18003（OTA），加入 Home Jarvis 的 Docker 网络并调用 `http://app:8000/gateway/chat`。
+
+```bash
+cd main/xiaozhi-server
+cp <你的配置> data/.config.yaml        # 改 server.websocket 为服务器地址，Jarvis url 为 http://app:8000/gateway/chat
+cp extensions/jarvis/deploy/gateway.env.example extensions/jarvis/deploy/.gateway.env   # 填与 AgentScope 相同的 token
+mkdir -p tmp
+cd extensions/jarvis/deploy && docker compose up -d --build
+```
+
+`data/` 和 `.gateway.env` 不进镜像也不进 git。
+
 ## 文件职责
 
 | 位置 | 职责 |
@@ -25,7 +39,8 @@ cd /mnt/d/code/Jarvis
 | `hooks.py` | 连接生命周期、取消、录音开始、事件分流、HTTP 路由挂载 |
 | `device_auth.py` | 本地设备管理员绑定 |
 | `browser_test.py`、`speech_static/` | 浏览器麦克风测试与页面资源 |
-| `bootstrap.py` | 加载共享环境配置并调用上游 app.main |
+| `bootstrap.py` | 开发机上加载 Jarvis 根目录 `.gateway.env`（存在时，或 `JARVIS_GATEWAY_ENV` 指定），再调用上游 app.main |
+| `deploy/` | Dockerfile、compose 与 token 模板 |
 | `tests/` | 不调用云端的扩展回归测试 |
 | `checks/` | 接入点检查和实际服务联通检查 |
 | `requirements-*.txt` | 本地部署与测试依赖清单 |
