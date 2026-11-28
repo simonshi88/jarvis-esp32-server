@@ -1,0 +1,12 @@
+**/__pycache__
+**/*.pyc
+.venv
+.venv*
+data
+tmp
+tests
+performance_tester*
+models/SenseVoiceSmall
+extensions/jarvis/deploy/.gateway.env
+**/*.bak
+**/*.bak.*

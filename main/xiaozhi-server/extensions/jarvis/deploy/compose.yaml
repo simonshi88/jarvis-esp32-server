@@ -1,0 +1,35 @@
+# Run from this directory:  docker compose up -d --build
+# Needs: ../../../data/.config.yaml (gateway config, not in git) and .gateway.env (tokens).
+name: xiaozhi-gateway
+
+services:
+  gateway:
+    build:
+      context: ../../..
+      dockerfile: extensions/jarvis/deploy/Dockerfile
+    image: xiaozhi-gateway:local
+    restart: unless-stopped
+    user: "${GATEWAY_UID:-1000}:${GATEWAY_GID:-1000}"
+    env_file: .gateway.env
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "${GATEWAY_WS_PORT:-18000}:18000"     # device WebSocket
+      - "${GATEWAY_HTTP_PORT:-18003}:18003"   # OTA, test page
+    volumes:
+      - ../../../data:/app/data
+      - ../../../tmp:/app/tmp
+    networks:
+      - jarvis
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    stop_grace_period: 20s
+
+networks:
+  # The Home Jarvis (AgentScope) compose network: the gateway calls http://app:8000,
+  # the LAN entry. Never point it at the public entry (8001).
+  jarvis:
+    name: "${JARVIS_NETWORK:-home-jarvis_default}"
+    external: true
