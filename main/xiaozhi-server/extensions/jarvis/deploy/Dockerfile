@@ -3,7 +3,9 @@
 # tmp/, local venvs and caches out of the image. Config is mounted at runtime.
 FROM python:3.10-slim
 
-RUN apt-get update \
+# deb.debian.org is very slow from mainland China; use the Aliyun mirror.
+RUN sed -i 's#deb.debian.org#mirrors.aliyun.com#g' /etc/apt/sources.list.d/debian.sources \
+    && apt-get update \
     && apt-get install -y --no-install-recommends libopus0 ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
