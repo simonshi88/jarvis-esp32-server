@@ -23,7 +23,10 @@ COPY extensions/jarvis/requirements-cloud.lock.txt /tmp/requirements.txt
 RUN pip install --index-url https://mirrors.aliyun.com/pypi/simple/ \
         --default-timeout=120 --retries 5 -r /tmp/requirements.txt
 
-COPY . .
+# Upstream writes under the app tree at runtime (config/assets, data/bin, tmp);
+# the container runs as UID 1000 (compose `user:`), so it owns /app.
+COPY --chown=1000:1000 . .
+RUN chown 1000:1000 /app
 
 EXPOSE 18000 18003
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
