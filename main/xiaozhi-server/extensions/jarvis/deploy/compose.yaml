@@ -1,13 +1,13 @@
 # Run from this directory:  docker compose up -d --build
 # Needs: ../../../data/.config.yaml (gateway config, not in git) and .gateway.env (tokens).
-name: xiaozhi-gateway
+name: jarvis-esp32-server
 
 services:
   gateway:
     build:
       context: ../../..
       dockerfile: extensions/jarvis/deploy/Dockerfile
-    image: xiaozhi-gateway:local
+    image: jarvis-esp32-server:local
     restart: unless-stopped
     user: "${GATEWAY_UID:-1000}:${GATEWAY_GID:-1000}"
     env_file: .gateway.env
