@@ -19,8 +19,8 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /app
 
 COPY extensions/jarvis/requirements-cloud.lock.txt /tmp/requirements.txt
+# Aliyun only: files.pythonhosted.org drops TLS connections from the home network.
 RUN pip install --index-url https://mirrors.aliyun.com/pypi/simple/ \
-        --extra-index-url https://pypi.org/simple \
         --default-timeout=120 --retries 5 -r /tmp/requirements.txt
 
 COPY . .
