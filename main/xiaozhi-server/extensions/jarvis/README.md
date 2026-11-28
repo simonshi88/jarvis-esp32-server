@@ -1,4 +1,4 @@
-> Jarvis 总文档：[架构](../../../../../docs/ARCHITECTURE.md) · [文件索引](../../../../../docs/FILE_GUIDE.md) · [运行手册](../../../../../docs/OPERATIONS.md)。
+> Jarvis 总文档：[架构](../../../../../docs/ARCHITECTURE.md) · [项目与环境](../../../../../docs/PROJECTS.md) · [运行手册](../../../../../docs/OPERATIONS.md)。
 
 # Jarvis 扩展维护说明
 
