@@ -61,8 +61,8 @@ cd /mnt/d/code/Jarvis
 5. 启动两个服务后运行实际检查（会调用已配置的云 ASR/LLM/TTS）：
 
 ```bash
-.venv/bin/python check_browser.py
-.venv/bin/python check_interrupt.py
+.venv/bin/python -m extensions.jarvis.checks.check_browser
+.venv/bin/python -m extensions.jarvis.checks.check_interrupt
 ```
 
 静态检查只验证钩子仍存在，不能证明上游语义兼容。真实检查通过后，还应使用 ESP32 验证录音、播报、打断、重新连接，再切换日常服务。不要通过删除原项目功能或复制一套 core 来规避冲突。

@@ -1,2 +1,0 @@
-# Compatibility requirements; maintained in extensions/jarvis.
--r extensions/jarvis/requirements-test.txt

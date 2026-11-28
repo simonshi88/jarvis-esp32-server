@@ -15,7 +15,7 @@
 Opus 后通过真实设备 WebSocket 进入 Paraformer → AgentScope → CosyVoice 链路，
 再转回 PCM 播放。不另建 ASR/TTS 实现，不增加进程。
 
-运行 `.venv/bin/python check_browser.py` 可用模拟音频验证页面资源、识别、
+运行 `.venv/bin/python -m extensions.jarvis.checks.check_browser` 可用模拟音频验证页面资源、识别、
 回答、播放音频和取消重连。真实麦克风权限和收音效果请在上述页面测试。
 当前仅绑定本机；外部设备访问及 HTTPS 需要另行配置。
 

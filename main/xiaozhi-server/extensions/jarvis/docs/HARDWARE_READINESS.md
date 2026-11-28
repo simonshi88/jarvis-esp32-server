@@ -48,7 +48,7 @@ OTA 将返回 ws://192.168.5.42:18000/xiaozhi/v1/ 。不要填 localhost，也�
 cd /mnt/d/code/Jarvis/xiaozhi-esp32-server/main/xiaozhi-server
 .venv/bin/python -m pytest -q --tb=short
 .venv/bin/python -m unittest extensions.jarvis.tests.test_jarvis_adapter extensions.jarvis.tests.test_browser_test
-.venv/bin/python check_device.py
+.venv/bin/python -m extensions.jarvis.checks.check_device
 ```
 
 ## 日志

@@ -39,9 +39,9 @@ uv python install 3.10
 test -x .venv/bin/python || uv venv --python 3.10 .venv
 
 # 当前使用云 ASR/TTS + Jarvis，不需要下载本地大模型依赖
-uv pip install --python .venv/bin/python -r requirements-jarvis-cloud.lock.txt
+uv pip install --python .venv/bin/python -r extensions/jarvis/requirements-cloud.lock.txt
 # 测试依赖
-uv pip install --python .venv/bin/python -r requirements-test.txt
+uv pip install --python .venv/bin/python -r extensions/jarvis/requirements-test.txt
 uv pip check --python .venv/bin/python
 ```
 
@@ -144,9 +144,9 @@ curl --noproxy '*' http://localhost:18003/xiaozhi/ota/
 
 cd /mnt/d/code/Jarvis/xiaozhi-esp32-server/main/xiaozhi-server
 # 实际 OTA、设备握手、ASR、Agent、TTS 往返，会产生云服务调用用量
-.venv/bin/python check_device.py
+.venv/bin/python -m extensions.jarvis.checks.check_device
 # 模拟电脑麦克风协议（包含页面资源和取消重连检查）
-.venv/bin/python check_browser.py
+.venv/bin/python -m extensions.jarvis.checks.check_browser
 # 独立适配器及页面回归测试
 .venv/bin/python -m unittest extensions.jarvis.tests.test_jarvis_adapter extensions.jarvis.tests.test_browser_test
 # 上游测试集；当前存在已记录的失败/跳过，并非全功能通过
