@@ -1,8 +1,8 @@
 # 电脑麦克风测试（WSL）
 
 在这个目录执行 `.venv/bin/python run_jarvis.py`，然后用 Windows Chrome / Edge
-打开 http://localhost:18003/xiaozhi/test/ 。不需要另起前端服务或运行 AgentScope
-旧的 run_speech_test.py。AgentScope 原有后端仍需在 18080 运行，以提供 AI 回答。
+打开 http://localhost:18003/xiaozhi/test/ 。不需要另起前端服务。
+AgentScope 后端仍需在 18080 运行，以提供 AI 回答。
 
 1. 输入原来的测试口令（现保存在本项目 data/.config.yaml 的 browser_test.token）。
 2. 点击“授权并刷新设备”，选择麦克风，再连接测试。
@@ -20,7 +20,7 @@ Opus 后通过真实设备 WebSocket 进入 Paraformer → AgentScope → CosyVo
 当前仅绑定本机；外部设备访问及 HTTPS 需要另行配置。
 
 
-## 两个 Agent 与两套文字（AgentScope 2.0.8）
+## 两个 Agent 与两套文字
 
 在 `/mnt/d/code/Jarvis/agentscope/.env` 设置 `JARVIS_VOICE_TEST_MODE=true`
 使用独立测试 Agent，改为 `false` 使用现有 Home Jarvis 工作流；重启 AgentScope 生效。

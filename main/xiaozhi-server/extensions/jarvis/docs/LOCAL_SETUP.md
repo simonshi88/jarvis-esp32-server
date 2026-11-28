@@ -84,7 +84,7 @@ PYTHONUNBUFFERED=1 .venv/bin/python -c 'from agent.web import main; main()' 2>&1
 JARVIS_VOICE_TEST_MODE=false
 ```
 
-- `false`：真实 Home Jarvis 工作流，使用 AgentScope 2.0.8。
+- `false`：真实 Home Jarvis 工作流。
 - `true`：独立、无业务工具的语音测试 Agent。
 
 ### 3. 终端二：启动小智网关

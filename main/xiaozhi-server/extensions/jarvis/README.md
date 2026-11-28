@@ -10,7 +10,7 @@
 
 ```bash
 cd /mnt/d/code/Jarvis
-./start.sh
+./jarvis.sh start      # 也可 stop / restart / status / logs
 ```
 
 测试页面：http://localhost:18003/xiaozhi/test/ 。地址、原配置和鉴权方式不变。
