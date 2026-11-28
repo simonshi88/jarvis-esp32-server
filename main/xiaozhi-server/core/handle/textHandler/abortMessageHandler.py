@@ -1,4 +1,5 @@
 from typing import Dict, Any
+from extensions.jarvis import hooks as jarvis
 
 from core.handle.abortHandle import handleAbortMessage
 from core.handle.textMessageHandler import TextMessageHandler
@@ -14,3 +15,4 @@ class AbortTextMessageHandler(TextMessageHandler):
 
     async def handle(self, conn, msg_json: Dict[str, Any]) -> None:
         await handleAbortMessage(conn)
+        await jarvis.reset_input(conn, msg_json)

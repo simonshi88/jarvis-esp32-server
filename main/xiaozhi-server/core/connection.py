@@ -1,3 +1,4 @@
+from extensions.jarvis import hooks as jarvis
 import os
 import sys
 import copy
@@ -207,6 +208,7 @@ class ConnectionHandler:
 
             # 获取并验证headers
             self.headers = dict(ws.request.headers)
+            jarvis.prepare_connection(self)
             real_ip = self.headers.get("x-real-ip") or self.headers.get(
                 "x-forwarded-for"
             )
@@ -1053,6 +1055,7 @@ class ConnectionHandler:
         self.dialogue.update_system_message(self.prompt)
 
     def chat(self, query, depth=0):
+        generation = jarvis.generation(self)
         # 保存当前任务的sentence_id到局部变量，避免被新任务覆盖
         current_sentence_id = None
 
@@ -1141,6 +1144,7 @@ class ConnectionHandler:
                     self.dialogue.get_llm_dialogue_with_memory(
                         memory_str, self.config.get("voiceprint", {}), speaker_for_system
                     ),
+                    **jarvis.request_options(self),
                 )
         except Exception as e:
             self.logger.bind(tag=TAG).error(f"LLM 处理出错 {query}: {e}")
@@ -1153,7 +1157,7 @@ class ConnectionHandler:
         content_arguments = ""
         emotion_flag = True
         try:
-            for response in llm_responses:
+            for response in jarvis.responses(self, llm_responses, generation):
                 if self.client_abort:
                     break
                 if self.intent_type == "function_call" and functions is not None:
@@ -1236,6 +1240,8 @@ class ConnectionHandler:
                         content_type=ContentType.ACTION,
                     )
                 )
+            return
+        if jarvis.stale(self, generation):
             return
         # 处理function call
         if tool_call_flag:
@@ -1542,6 +1548,7 @@ class ConnectionHandler:
 
     async def close(self, ws=None):
         """资源清理方法"""
+        await jarvis.close(self)
         try:
             # 清理 VAD 连接资源
             if (

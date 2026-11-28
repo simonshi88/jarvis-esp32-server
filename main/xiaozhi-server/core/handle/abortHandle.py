@@ -1,4 +1,5 @@
 import json
+from extensions.jarvis import hooks as jarvis
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -12,6 +13,7 @@ async def handleAbortMessage(conn: "ConnectionHandler"):
     conn.close_after_chat = False
     conn.client_abort = True
     conn.clear_queues()
+    await jarvis.abort(conn)
     # 打断客户端说话状态
     await conn.websocket.send(
         json.dumps({"type": "tts", "state": "stop", "session_id": conn.session_id})
