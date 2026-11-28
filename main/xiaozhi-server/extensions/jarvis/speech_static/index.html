@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小智 · 语音测试</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+  <header><span class="eyebrow">HOME JARVIS / VOICE LAB</span><span class="badge" id="agent-mode">等待 Agent 信息</span></header>
+  <h1>语音识别与对话测试</h1>
+  <p class="intro">选择测试模式和麦克风，按住说话。<br>“仅识别并回读”直接朗读识别结果，不调用 AI。</p>
+  <section class="connection">
+    <label for="token">测试访问口令</label>
+    <div class="row"><input id="token" type="password" autocomplete="off" placeholder="填写后端配置的测试口令，不是百炼 API Key"><button id="connect">连接测试</button></div>
+    <p class="hint">口令仅在本次连接中使用，不存入浏览器。百炼 API Key 保留在后端。</p>
+  </section>
+  <section class="microphone-settings">
+    <label for="test-mode">测试模式（连接前选择）</label>
+    <select id="test-mode">
+      <option value="agent">AI 对话：识别 → Agent → 语音</option>
+      <option value="echo">仅识别并回读：ASR → TTS（无需 LLM）</option>
+    </select>
+    <p class="hint">切换模式请先断开连接。回读模式不查询业务、不执行操作；仍需配置 ASR/TTS 服务。</p>
+  </section>
+  <section class="microphone-settings">
+    <label for="microphone">输入设备 / 麦克风</label>
+    <div class="row">
+      <select id="microphone" aria-describedby="mic-hint"><option value="">系统默认麦克风</option></select>
+      <button id="refresh-mics" class="secondary">授权并刷新设备</button>
+    </div>
+    <p id="mic-hint" class="hint" role="status">正在读取设备列表…</p>
+  </section>
+  <section class="recorder">
+    <div class="status"><span id="dot"></span><span id="status" role="status" aria-live="polite">尚未连接</span><span id="timer">00:00 / 00:30</span></div>
+    <button id="talk" disabled aria-label="按住说话，松开后回答"><span class="mic">●</span><strong>按住说话</strong><small>松开后回答 · 最长 30 秒</small></button>
+    <button id="abort" class="secondary" disabled>打断语音</button>
+    <p class="hint">回答中按住说话可打断并继续录音；待确认操作请说“确认执行”或“取消”。</p>
+    <p class="hint">建议佩戴耳机。录音仅在按下后上传，松开即关闭麦克风。</p>
+  </section>
+  <section class="result"><div class="row"><h2>识别结果</h2><span id="result-label">等待说话</span></div><p id="transcript">你的语音会显示在这里。</p></section>
+  <section class="result"><h2 id="answer-title">AI 回答</h2><p id="answer">Jarvis 的回答会显示在这里。</p></section>
+  <section class="result"><h2>语音播报</h2><p id="speech">这里显示实际朗读的简短内容。</p></section>
+  <p id="error" role="alert" hidden></p>
+  <footer>回读模式仅产生 ASR/TTS 用量；AI 对话模式还会调用模型。<br>请在 Chrome / Edge 中通过 localhost 或 HTTPS 打开此页面。</footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

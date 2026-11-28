@@ -1,0 +1,132 @@
+diff --git a/main/xiaozhi-server/core/connection.py b/main/xiaozhi-server/core/connection.py
+index 15ac1364..6ac003c3 100644
+--- a/main/xiaozhi-server/core/connection.py
++++ b/main/xiaozhi-server/core/connection.py
+@@ -1,3 +1,4 @@
++from extensions.jarvis import hooks as jarvis
+ import os
+ import sys
+ import copy
+@@ -207,6 +208,7 @@ class ConnectionHandler:
+ 
+             # 获取并验证headers
+             self.headers = dict(ws.request.headers)
++            jarvis.prepare_connection(self)
+             real_ip = self.headers.get("x-real-ip") or self.headers.get(
+                 "x-forwarded-for"
+             )
+@@ -1053,6 +1055,7 @@ class ConnectionHandler:
+         self.dialogue.update_system_message(self.prompt)
+ 
+     def chat(self, query, depth=0):
++        generation = jarvis.generation(self)
+         # 保存当前任务的sentence_id到局部变量，避免被新任务覆盖
+         current_sentence_id = None
+ 
+@@ -1141,6 +1144,7 @@ class ConnectionHandler:
+                     self.dialogue.get_llm_dialogue_with_memory(
+                         memory_str, self.config.get("voiceprint", {}), speaker_for_system
+                     ),
++                    **jarvis.request_options(self),
+                 )
+         except Exception as e:
+             self.logger.bind(tag=TAG).error(f"LLM 处理出错 {query}: {e}")
+@@ -1153,7 +1157,7 @@ class ConnectionHandler:
+         content_arguments = ""
+         emotion_flag = True
+         try:
+-            for response in llm_responses:
++            for response in jarvis.responses(self, llm_responses, generation):
+                 if self.client_abort:
+                     break
+                 if self.intent_type == "function_call" and functions is not None:
+@@ -1237,6 +1241,8 @@ class ConnectionHandler:
+                     )
+                 )
+             return
++        if jarvis.stale(self, generation):
++            return
+         # 处理function call
+         if tool_call_flag:
+             bHasError = False
+@@ -1542,6 +1548,7 @@ class ConnectionHandler:
+ 
+     async def close(self, ws=None):
+         """资源清理方法"""
++        await jarvis.close(self)
+         try:
+             # 清理 VAD 连接资源
+             if (
+diff --git a/main/xiaozhi-server/core/handle/abortHandle.py b/main/xiaozhi-server/core/handle/abortHandle.py
+index c4a2fa88..c312b7c8 100644
+--- a/main/xiaozhi-server/core/handle/abortHandle.py
++++ b/main/xiaozhi-server/core/handle/abortHandle.py
+@@ -1,4 +1,5 @@
+ import json
++from extensions.jarvis import hooks as jarvis
+ from typing import TYPE_CHECKING
+ 
+ if TYPE_CHECKING:
+@@ -12,6 +13,7 @@ async def handleAbortMessage(conn: "ConnectionHandler"):
+     conn.close_after_chat = False
+     conn.client_abort = True
+     conn.clear_queues()
++    await jarvis.abort(conn)
+     # 打断客户端说话状态
+     await conn.websocket.send(
+         json.dumps({"type": "tts", "state": "stop", "session_id": conn.session_id})
+diff --git a/main/xiaozhi-server/core/handle/textHandler/abortMessageHandler.py b/main/xiaozhi-server/core/handle/textHandler/abortMessageHandler.py
+index dc540d24..87551be5 100644
+--- a/main/xiaozhi-server/core/handle/textHandler/abortMessageHandler.py
++++ b/main/xiaozhi-server/core/handle/textHandler/abortMessageHandler.py
+@@ -1,4 +1,5 @@
+ from typing import Dict, Any
++from extensions.jarvis import hooks as jarvis
+ 
+ from core.handle.abortHandle import handleAbortMessage
+ from core.handle.textMessageHandler import TextMessageHandler
+@@ -14,3 +15,4 @@ class AbortTextMessageHandler(TextMessageHandler):
+ 
+     async def handle(self, conn, msg_json: Dict[str, Any]) -> None:
+         await handleAbortMessage(conn)
++        await jarvis.reset_input(conn, msg_json)
+diff --git a/main/xiaozhi-server/core/handle/textHandler/listenMessageHandler.py b/main/xiaozhi-server/core/handle/textHandler/listenMessageHandler.py
+index 545ccec4..0ff3da87 100644
+--- a/main/xiaozhi-server/core/handle/textHandler/listenMessageHandler.py
++++ b/main/xiaozhi-server/core/handle/textHandler/listenMessageHandler.py
+@@ -9,6 +9,7 @@ if TYPE_CHECKING:
+ from core.utils.dialogue import Message
+ from core.providers.asr.dto.dto import InterfaceType
+ from core.handle.receiveAudioHandle import startToChat
++from extensions.jarvis import hooks as jarvis
+ from core.handle.reportHandle import enqueue_asr_report
+ from core.handle.sendAudioHandle import send_stt_message, send_tts_message
+ from core.handle.textMessageHandler import TextMessageHandler
+@@ -33,6 +34,7 @@ class ListenTextMessageHandler(TextMessageHandler):
+                 f"客户端拾音模式：{conn.client_listen_mode}"
+             )
+         if msg_json["state"] == "start":
++            await jarvis.begin_listening(conn)
+             # 设备从播放模式切回录音模式,清除所有音频状态和缓冲区
+             conn.reset_audio_states()
+         elif msg_json["state"] == "stop":
+diff --git a/main/xiaozhi-server/core/http_server.py b/main/xiaozhi-server/core/http_server.py
+index feb96f3b..9e65ad68 100644
+--- a/main/xiaozhi-server/core/http_server.py
++++ b/main/xiaozhi-server/core/http_server.py
+@@ -3,6 +3,7 @@ from aiohttp import web
+ from config.logger import setup_logging
+ from core.api.ota_handler import OTAHandler
+ from core.api.vision_handler import VisionHandler
++from extensions.jarvis.hooks import register_http
+ 
+ TAG = __name__
+ 
+@@ -41,6 +42,7 @@ class SimpleHttpServer:
+ 
+             if port:
+                 app = web.Application()
++                register_http(app, self.config)
+ 
+                 if not read_config_from_api:
+                     # 如果没有开启智控台，只是单模块运行，就需要再添加简单OTA接口，用于下发websocket接口
