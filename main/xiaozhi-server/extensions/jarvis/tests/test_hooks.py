@@ -50,3 +50,10 @@ class HookTests(unittest.IsolatedAsyncioTestCase):
             hooks.prepare_connection(conn)
         self.assertNotIn("x-jarvis-test-admin", conn.headers)
         self.assertEqual(hooks.request_options(conn), {"test_admin_token":"secret"})
+
+    async def test_bound_device_sends_its_name(self):
+        conn=self.conn(); conn.headers={"device-id":"aa:bb:cc:dd:ee:ff","client-id":"c1"}
+        conn.config={"jarvis_admin_devices":[{"device_id":"aa:bb:cc:dd:ee:ff","client_id":"c1","name":"客厅小智"}]}
+        with patch.dict("os.environ", {"JARVIS_TEST_ADMIN_TOKEN":"x"*48}):
+            hooks.prepare_connection(conn)
+        self.assertEqual(hooks.request_options(conn), {"test_admin_token":"x"*48, "device_name":"客厅小智"})

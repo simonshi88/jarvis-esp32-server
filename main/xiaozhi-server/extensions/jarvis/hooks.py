@@ -5,7 +5,7 @@ No monkey patches. Keep every assumption covered by extension contract tests.
 import asyncio
 import json
 import uuid
-from .device_auth import device_admin_token
+from .device_auth import bound_device, device_admin_token, device_name
 
 def enabled(conn):
     if getattr(getattr(conn, "llm", None), "jarvis_extension", False):
@@ -18,12 +18,16 @@ def prepare_connection(conn):
     conn.jarvis_echo = conn.headers.pop("x-jarvis-test-mode", "agent") == "echo"
     credential = conn.headers.pop("x-jarvis-test-admin", "")
     conn.jarvis_admin_token = ""
+    conn.jarvis_device_name = ""
     if not enabled(conn) or conn.jarvis_echo:
         return
     bound = device_admin_token(conn.config, conn.headers)
     conn.jarvis_admin_token = bound or credential
     if bound:
-        conn.logger.info("Jarvis device authorization: device_id={}, role=local-test-admin", conn.headers.get("device-id"))
+        # A named home device speaks for the family (AgentScope lan identity).
+        conn.jarvis_device_name = device_name(bound_device(conn.config, conn.headers))
+        conn.logger.info("Jarvis device authorization: device_id={}, name={}, role=family",
+                         conn.headers.get("device-id"), conn.jarvis_device_name)
 
 def generation(conn):
     return getattr(conn, "jarvis_generation", 0)
@@ -37,7 +41,10 @@ def request_options(conn):
         return {}
     if getattr(conn, "jarvis_echo", False):
         return {"asr_echo": True}
-    return {"test_admin_token": getattr(conn, "jarvis_admin_token", "")}
+    options = {"test_admin_token": getattr(conn, "jarvis_admin_token", "")}
+    if getattr(conn, "jarvis_device_name", ""):
+        options["device_name"] = conn.jarvis_device_name
+    return options
 
 def responses(conn, source, expected_generation):
     if not enabled(conn):

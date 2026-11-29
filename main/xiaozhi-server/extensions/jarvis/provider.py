@@ -24,6 +24,8 @@ class LLMProvider:
         if len(self.token) < 32:
             raise ValueError("Missing private Jarvis gateway credential for Agent mode")
         payload = {"session_id": session_id or uuid.uuid4().hex, "text": text, "schema_version": 2}
+        if kwargs.get("device_name"):
+            payload["device"] = kwargs["device_name"]
         with httpx.Client(timeout=130, trust_env=False) as client:
             with client.stream("POST", self.url, json=payload,
                                headers={"Authorization": "Bearer " + self.token, "X-Jarvis-Test-Admin":kwargs.get("test_admin_token", "")}) as response:
